@@ -1,0 +1,50 @@
+services:
+  vpn:
+    image: ghcr.io/xtls/xray-core:latest
+    container_name: dikidi-booking-vpn
+    restart: unless-stopped
+    # Образ Xray запускается от непривилегированного пользователя, а конфиг
+    # с UUID/REALITY-ключами лежит на хосте с правами 0600. Запуск от root
+    # внутри изолированного контейнера позволяет не открывать секреты другим
+    # пользователям ВМ; наружу порт 1080 не публикуется.
+    user: "0:0"
+    command: ["run", "-c", "/etc/xray/config.json"]
+    volumes:
+      - ./xray/config.json:/etc/xray/config.json:ro
+    networks:
+      - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  bot:
+    build: .
+    container_name: dikidi-booking-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TELEGRAM_PROXY: http://vpn:1080
+      DB_PATH: /app/data/bot.db
+      LOG_DIR: /app/logs
+      HEARTBEAT_PATH: /app/data/heartbeat
+      TZ: Europe/Moscow
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      vpn:
+        condition: service_started
+    networks:
+      - backend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  backend:
+    driver: bridge

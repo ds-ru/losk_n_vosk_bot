@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+data/
+logs/
+sing-box/config.json
+xray/config.json
+.vpn_subscription_url
+*.tar.gz
+*.zip

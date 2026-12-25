@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.example
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+tests
+docs
+logs
+data
+sing-box
+xray
+*.tar.gz
